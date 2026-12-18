@@ -1,0 +1,135 @@
+\documentclass[oneside]{article}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{geometry}
+\definecolor{vjp}{HTML}{B03A2E}
+\geometry{paperwidth=210mm, paperheight=295mm, margin=15mm,
+          top=20mm, bottom=14mm, left=16mm, right=16mm}
+\setCJKmainfont[Path=C:/Users/Administrator/texmf/fonts/opentype/public/GenRyuMin2TW/]{GenRyuMin2TW-SB}
+
+%% 朱红拼音在上、墨黑正文在下，固定字格
+%% ============================================================================
+%% ★ 2026-10-05 修复「拼音高低参差不齐」（与竖排/诗经 265 篇同一病根）
+%% 病根：\vbox 叠盒时，拼音盒的「底」压在汉字盒的「顶」上；而 TeX 的盒顶/盒底
+%%       = 字形【墨迹】的上/下沿，逐字不同 → 拼音跟着字形高低走。
+%% 实测（GenRyuMin2TW-SB @34pt/14pt，扫 2768 汉字 + 844 拼音串）：
+%%       汉字盒高 17.952(一) ~ 29.546(潝)   → 跨度 11.6pt（矮字「一」的拼音被压低最多）
+%%       拼音盒深  0.140(cháo) ~ 2.870(zhōng) → 跨度 2.7pt（带 g/j/y 下伸者被抬高）
+%% 修法：零宽 \vrule 把两盒的「高度/深度」钉成常数 ⇒
+%%       拼音基线 = 汉字基线 + \zhht + \pydp   （与字形彻底脱钩，恒定齐平）
+%%       顺带把每行盒高也统一，行距随之均匀。
+%% ⚠ 改动 CELL / CHARPT / PYPT 后必须重量三个最大値（见 SKILL.md「可调参数」）。
+%% ============================================================================
+\newlength{\cw}\setlength{\cw}{13.5mm}
+\newcommand{\pinyinfont}{\fontsize{14pt}{14pt}\selectfont}
+\newcommand{\charfont}{\fontsize{34pt}{34pt}\selectfont}
+\newlength{\zhht}\setlength{\zhht}{29.6pt}    % 汉字盒统一高度（实测最大 29.546）
+\newlength{\pyht}\setlength{\pyht}{12.15pt}   % 拼音盒统一高度（实测最大 12.124）
+\newlength{\pydp}\setlength{\pydp}{2.88pt}    % 拼音盒统一深度（实测最大 2.870）
+\newcommand{\pycell}[2]{%
+  \makebox[\cw][c]{%
+    \vbox{\offinterlineskip
+      \hbox to \cw{\hss\color{vjp}\pinyinfont #2%
+        \vrule width0pt height\pyht depth\pydp\relax\hss}%
+      \hbox to \cw{\hss\charfont #1%
+        \vrule width0pt height\zhht depth0pt\relax\hss}%
+    }%
+  }%
+}
+%% 一句一行，居中
+\newcommand{\hengline}[1]{\par\noindent\centering #1\par\vspace{1.0mm}}
+%% 一章：两句一组（无章序号），组间留白
+\newcommand{\stanza}[1]{%
+  \par\vspace{3mm}%
+  #1%
+  \par\vspace{3mm}%
+}
+%% 红双线版框（逐页）
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[color=vjp,line width=1.4pt]
+      ([xshift=7mm,yshift=-7mm]current page.north west)
+      rectangle ([xshift=-7mm,yshift=7mm]current page.south east);
+    \draw[color=vjp,line width=0.5pt]
+      ([xshift=10mm,yshift=-10mm]current page.north west)
+      rectangle ([xshift=-10mm,yshift=10mm]current page.south east);
+  \end{tikzpicture}%
+}
+
+\begin{document}
+\pagestyle{empty}
+
+\begin{center}
+  {\fontsize{46pt}{50pt}\selectfont 閟~~宮}\\[5mm]
+  {\color{vjp}\fontsize{16pt}{18pt}\selectfont 诗经 · 魯頌 · 駉之什}
+\end{center}
+\vspace{8mm}
+
+\stanza{\hengline{\pycell{閟}{bì}\pycell{宫}{gōng}\pycell{有}{yǒu}\pycell{侐}{xù}\hspace{2em}\pycell{实}{shí}\pycell{实}{shí}\pycell{枚}{méi}\pycell{枚}{méi}}
+\hengline{\pycell{赫}{hè}\pycell{赫}{hè}\pycell{姜}{jiāng}\pycell{嫄}{yuán}\hspace{2em}\pycell{其}{qí}\pycell{德}{dé}\pycell{不}{bù}\pycell{回}{huí}}}
+\stanza{\hengline{\pycell{上}{shàng}\pycell{帝}{dì}\pycell{是}{shì}\pycell{依}{yī}\hspace{2em}\pycell{无}{wú}\pycell{灾}{zāi}\pycell{无}{wú}\pycell{害}{hài}}
+\hengline{\pycell{弥}{mí}\pycell{月}{yuè}\pycell{不}{bù}\pycell{迟}{chí}\hspace{2em}\pycell{是}{shì}\pycell{生}{shēng}\pycell{后}{hòu}\pycell{稷}{jì}}}
+\stanza{\hengline{\pycell{降}{jiàng}\pycell{之}{zhī}\pycell{百}{bǎi}\pycell{福}{fú}}
+\hengline{\pycell{黍}{shǔ}\pycell{稷}{jì}\pycell{重}{zhòng}\pycell{穋}{lù}\hspace{2em}\pycell{稙}{zhī}\pycell{稚}{zhì}\pycell{菽}{shū}\pycell{麦}{mài}}}
+\stanza{\hengline{\pycell{奄}{yǎn}\pycell{有}{yǒu}\pycell{下}{xià}\pycell{国}{guó}\hspace{2em}\pycell{俾}{bǐ}\pycell{民}{mín}\pycell{稼}{jià}\pycell{穑}{sè}}
+\hengline{\pycell{有}{yǒu}\pycell{稷}{jì}\pycell{有}{yǒu}\pycell{黍}{shǔ}\hspace{2em}\pycell{有}{yǒu}\pycell{稻}{dào}\pycell{有}{yǒu}\pycell{秬}{jù}}}
+\stanza{\hengline{\pycell{奄}{yǎn}\pycell{有}{yǒu}\pycell{下}{xià}\pycell{土}{tǔ}\hspace{2em}\pycell{缵}{zuǎn}\pycell{禹}{yǔ}\pycell{之}{zhī}\pycell{绪}{xù}}
+\hengline{\pycell{后}{hòu}\pycell{稷}{jì}\pycell{之}{zhī}\pycell{孙}{sūn}\hspace{2em}\pycell{实}{shí}\pycell{维}{wéi}\pycell{大}{dà}\pycell{王}{wáng}}}
+\stanza{\hengline{\pycell{居}{jū}\pycell{岐}{qí}\pycell{之}{zhī}\pycell{阳}{yáng}\hspace{2em}\pycell{实}{shí}\pycell{始}{shǐ}\pycell{剪}{jiǎn}\pycell{商}{shāng}}
+\hengline{\pycell{至}{zhì}\pycell{于}{yú}\pycell{文}{wén}\pycell{武}{wǔ}\hspace{2em}\pycell{缵}{zuǎn}\pycell{大}{dà}\pycell{王}{wáng}\pycell{之}{zhī}\pycell{绪}{xù}\hspace{2em}\pycell{致}{zhì}\pycell{天}{tiān}\pycell{之}{zhī}\pycell{届}{jiè}\hspace{2em}\pycell{于}{yú}\pycell{牧}{mù}\pycell{之}{zhī}\pycell{野}{yě}}}
+\stanza{\hengline{\pycell{无}{wú}\pycell{二}{èr}\pycell{无}{wú}\pycell{虞}{yú}\hspace{2em}\pycell{上}{shàng}\pycell{帝}{dì}\pycell{临}{lín}\pycell{女}{nǚ}}
+\hengline{\pycell{敦}{dūn}\pycell{商}{shāng}\pycell{之}{zhī}\pycell{旅}{lǚ}\hspace{2em}\pycell{克}{kè}\pycell{咸}{xián}\pycell{厥}{jué}\pycell{功}{gōng}}}
+\stanza{\hengline{\pycell{王}{wáng}\pycell{曰}{yuē}\pycell{叔}{shū}\pycell{父}{fù}\hspace{2em}\pycell{建}{jiàn}\pycell{尔}{ěr}\pycell{元}{yuán}\pycell{子}{zi}\hspace{2em}\pycell{俾}{bǐ}\pycell{侯}{hóu}\pycell{于}{yú}\pycell{鲁}{lǔ}}
+\hengline{\pycell{大}{dà}\pycell{启}{qǐ}\pycell{尔}{ěr}\pycell{宇}{yǔ}\hspace{2em}\pycell{为}{wèi}\pycell{周}{zhōu}\pycell{室}{shì}\pycell{辅}{fǔ}}}
+\stanza{\hengline{\pycell{乃}{nǎi}\pycell{命}{mìng}\pycell{鲁}{lǔ}\pycell{公}{gōng}\hspace{2em}\pycell{俾}{bǐ}\pycell{侯}{hóu}\pycell{于}{yú}\pycell{东}{dōng}}
+\hengline{\pycell{锡}{xī}\pycell{之}{zhī}\pycell{山}{shān}\pycell{川}{chuān}\hspace{2em}\pycell{土}{tǔ}\pycell{田}{tián}\pycell{附}{fù}\pycell{庸}{yōng}}}
+\stanza{\hengline{\pycell{周}{zhōu}\pycell{公}{gōng}\pycell{之}{zhī}\pycell{孙}{sūn}\hspace{2em}\pycell{庄}{zhuāng}\pycell{公}{gōng}\pycell{之}{zhī}\pycell{子}{zi}}
+\hengline{\pycell{龙}{lóng}\pycell{旂}{qí}\pycell{承}{chéng}\pycell{祀}{sì}}}
+\stanza{\hengline{\pycell{六}{liù}\pycell{辔}{pèi}\pycell{耳}{ěr}\pycell{耳}{ěr}}
+\hengline{\pycell{春}{chūn}\pycell{秋}{qiū}\pycell{匪}{fěi}\pycell{解}{jiě}\hspace{2em}\pycell{享}{xiǎng}\pycell{祀}{sì}\pycell{不}{bù}\pycell{忒}{tè}}}
+\stanza{\hengline{\pycell{皇}{huáng}\pycell{皇}{huáng}\pycell{后}{hòu}\pycell{帝}{dì}}
+\hengline{\pycell{皇}{huáng}\pycell{祖}{zǔ}\pycell{后}{hòu}\pycell{稷}{jì}}}
+\stanza{\hengline{\pycell{享}{xiǎng}\pycell{以}{yǐ}\pycell{骍}{xīng}\pycell{牺}{xī}\hspace{2em}\pycell{是}{shì}\pycell{飨}{xiǎng}\pycell{是}{shì}\pycell{宜}{yí}}
+\hengline{\pycell{降}{jiàng}\pycell{福}{fú}\pycell{既}{jì}\pycell{多}{duō}\hspace{2em}\pycell{周}{zhōu}\pycell{公}{gōng}\pycell{皇}{huáng}\pycell{祖}{zǔ}\hspace{2em}\pycell{亦}{yì}\pycell{其}{qí}\pycell{福}{fú}\pycell{女}{nǚ}}}
+\stanza{\hengline{\pycell{秋}{qiū}\pycell{而}{ér}\pycell{载}{zài}\pycell{尝}{cháng}\hspace{2em}\pycell{夏}{xià}\pycell{而}{ér}\pycell{楅}{bī}\pycell{衡}{héng}\hspace{2em}\pycell{白}{bái}\pycell{牡}{mǔ}\pycell{骍}{xīng}\pycell{刚}{gāng}}
+\hengline{\pycell{牺}{xī}\pycell{尊}{zūn}\pycell{将}{qiāng}\pycell{将}{qiāng}\hspace{2em}\pycell{毛}{máo}\pycell{炰}{páo}\pycell{胾}{zì}\pycell{羹}{gēng}}}
+\stanza{\hengline{\pycell{笾}{biān}\pycell{豆}{dòu}\pycell{大}{dà}\pycell{房}{fáng}\hspace{2em}\pycell{万}{wàn}\pycell{舞}{wǔ}\pycell{洋}{yáng}\pycell{洋}{yáng}}
+\hengline{\pycell{孝}{xiào}\pycell{孙}{sūn}\pycell{有}{yǒu}\pycell{庆}{qìng}}}
+\stanza{\hengline{\pycell{俾}{bǐ}\pycell{尔}{ěr}\pycell{炽}{chì}\pycell{而}{ér}\pycell{昌}{chāng}\hspace{2em}\pycell{俾}{bǐ}\pycell{尔}{ěr}\pycell{寿}{shòu}\pycell{而}{ér}\pycell{臧}{zāng}}
+\hengline{\pycell{保}{bǎo}\pycell{彼}{bǐ}\pycell{东}{dōng}\pycell{方}{fāng}\hspace{2em}\pycell{鲁}{lǔ}\pycell{邦}{bāng}\pycell{是}{shì}\pycell{尝}{cháng}}}
+\stanza{\hengline{\pycell{不}{bù}\pycell{亏}{kuī}\pycell{不}{bù}\pycell{崩}{bēng}\hspace{2em}\pycell{不}{bù}\pycell{震}{zhèn}\pycell{不}{bù}\pycell{腾}{téng}}
+\hengline{\pycell{三}{sān}\pycell{寿}{shòu}\pycell{作}{zuò}\pycell{朋}{péng}\hspace{2em}\pycell{如}{rú}\pycell{冈}{gāng}\pycell{如}{rú}\pycell{陵}{líng}}}
+\stanza{\hengline{\pycell{公}{gōng}\pycell{车}{chē}\pycell{千}{qiān}\pycell{乘}{chéng}\hspace{2em}\pycell{朱}{zhū}\pycell{英}{yīng}\pycell{绿}{lǜ}\pycell{縢}{téng}}
+\hengline{\pycell{二}{èr}\pycell{矛}{máo}\pycell{重}{zhòng}\pycell{弓}{gōng}}}
+\stanza{\hengline{\pycell{公}{gōng}\pycell{徒}{tú}\pycell{三}{sān}\pycell{万}{wàn}\hspace{2em}\pycell{贝}{bèi}\pycell{胄}{zhòu}\pycell{朱}{zhū}\pycell{綅}{qīn}}
+\hengline{\pycell{烝}{zhēng}\pycell{徒}{tú}\pycell{增}{zēng}\pycell{增}{zēng}\hspace{2em}\pycell{戎}{róng}\pycell{狄}{dí}\pycell{是}{shì}\pycell{膺}{yīng}\hspace{2em}\pycell{荆}{jīng}\pycell{舒}{shū}\pycell{是}{shì}\pycell{惩}{chéng}\hspace{2em}\pycell{则}{zé}\pycell{莫}{mò}\pycell{我}{wǒ}\pycell{敢}{gǎn}\pycell{承}{chéng}}}
+\stanza{\hengline{\pycell{俾}{bǐ}\pycell{尔}{ěr}\pycell{昌}{chāng}\pycell{而}{ér}\pycell{炽}{chì}\hspace{2em}\pycell{俾}{bǐ}\pycell{尔}{ěr}\pycell{寿}{shòu}\pycell{而}{ér}\pycell{富}{fù}}
+\hengline{\pycell{黄}{huáng}\pycell{发}{fā}\pycell{台}{tái}\pycell{背}{bèi}\hspace{2em}\pycell{寿}{shòu}\pycell{胥}{xū}\pycell{与}{yǔ}\pycell{试}{shì}}}
+\stanza{\hengline{\pycell{俾}{bǐ}\pycell{尔}{ěr}\pycell{昌}{chāng}\pycell{而}{ér}\pycell{大}{dà}\hspace{2em}\pycell{俾}{bǐ}\pycell{尔}{ěr}\pycell{耆}{qí}\pycell{而}{ér}\pycell{艾}{ài}}
+\hengline{\pycell{万}{wàn}\pycell{有}{yǒu}\pycell{千}{qiān}\pycell{岁}{suì}\hspace{2em}\pycell{眉}{méi}\pycell{寿}{shòu}\pycell{无}{wú}\pycell{有}{yǒu}\pycell{害}{hài}}}
+\stanza{\hengline{\pycell{泰}{tài}\pycell{山}{shān}\pycell{岩}{yán}\pycell{岩}{yán}\hspace{2em}\pycell{鲁}{lǔ}\pycell{邦}{bāng}\pycell{所}{suǒ}\pycell{詹}{zhān}}
+\hengline{\pycell{奄}{yǎn}\pycell{有}{yǒu}\pycell{龟}{guī}\pycell{蒙}{méng}\hspace{2em}\pycell{遂}{suì}\pycell{荒}{huāng}\pycell{大}{dà}\pycell{东}{dōng}}}
+\stanza{\hengline{\pycell{至}{zhì}\pycell{于}{yú}\pycell{海}{hǎi}\pycell{邦}{bāng}\hspace{2em}\pycell{淮}{huái}\pycell{夷}{yí}\pycell{来}{lái}\pycell{同}{tóng}}
+\hengline{\pycell{莫}{mò}\pycell{不}{bù}\pycell{率}{lǜ}\pycell{从}{cóng}\hspace{2em}\pycell{鲁}{lǔ}\pycell{侯}{hóu}\pycell{之}{zhī}\pycell{功}{gōng}}}
+\stanza{\hengline{\pycell{保}{bǎo}\pycell{有}{yǒu}\pycell{凫}{fú}\pycell{绎}{yì}\hspace{2em}\pycell{遂}{suì}\pycell{荒}{huāng}\pycell{徐}{xú}\pycell{宅}{zhái}}
+\hengline{\pycell{至}{zhì}\pycell{于}{yú}\pycell{海}{hǎi}\pycell{邦}{bāng}\hspace{2em}\pycell{淮}{huái}\pycell{夷}{yí}\pycell{蛮}{mán}\pycell{貊}{mò}}}
+\stanza{\hengline{\pycell{及}{jí}\pycell{彼}{bǐ}\pycell{南}{nán}\pycell{夷}{yí}\hspace{2em}\pycell{莫}{mò}\pycell{不}{bù}\pycell{率}{lǜ}\pycell{从}{cóng}}
+\hengline{\pycell{莫}{mò}\pycell{敢}{gǎn}\pycell{不}{bù}\pycell{诺}{nuò}\hspace{2em}\pycell{鲁}{lǔ}\pycell{侯}{hóu}\pycell{是}{shì}\pycell{若}{ruò}}}
+\stanza{\hengline{\pycell{天}{tiān}\pycell{锡}{xī}\pycell{公}{gōng}\pycell{纯}{chún}\pycell{嘏}{gǔ}\hspace{2em}\pycell{眉}{méi}\pycell{寿}{shòu}\pycell{保}{bǎo}\pycell{鲁}{lǔ}}
+\hengline{\pycell{居}{jū}\pycell{常}{cháng}\pycell{与}{yǔ}\pycell{许}{xǔ}\hspace{2em}\pycell{复}{fù}\pycell{周}{zhōu}\pycell{公}{gōng}\pycell{之}{zhī}\pycell{宇}{yǔ}}}
+\stanza{\hengline{\pycell{鲁}{lǔ}\pycell{侯}{hóu}\pycell{燕}{yàn}\pycell{喜}{xǐ}\hspace{2em}\pycell{令}{lìng}\pycell{妻}{qī}\pycell{寿}{shòu}\pycell{母}{mǔ}}
+\hengline{\pycell{宜}{yí}\pycell{大}{dà}\pycell{夫}{fū}\pycell{庶}{shù}\pycell{士}{shì}\hspace{2em}\pycell{邦}{bāng}\pycell{国}{guó}\pycell{是}{shì}\pycell{有}{yǒu}}}
+\stanza{\hengline{\pycell{既}{jì}\pycell{多}{duō}\pycell{受}{shòu}\pycell{祉}{zhǐ}\hspace{2em}\pycell{黄}{huáng}\pycell{发}{fà}\pycell{儿}{ér}\pycell{齿}{chǐ}}
+\hengline{\pycell{徂}{cú}\pycell{徠}{lái}\pycell{之}{zhī}\pycell{松}{sōng}\hspace{2em}\pycell{新}{xīn}\pycell{甫}{fǔ}\pycell{之}{zhī}\pycell{柏}{bǎi}}}
+\stanza{\hengline{\pycell{是}{shì}\pycell{断}{duàn}\pycell{是}{shì}\pycell{度}{dù}\hspace{2em}\pycell{是}{shì}\pycell{寻}{xún}\pycell{是}{shì}\pycell{尺}{chǐ}}
+\hengline{\pycell{松}{sōng}\pycell{桷}{jué}\pycell{有}{yǒu}\pycell{舄}{xì}\hspace{2em}\pycell{路}{lù}\pycell{寝}{qǐn}\pycell{孔}{kǒng}\pycell{硕}{shuò}\hspace{2em}\pycell{新}{xīn}\pycell{庙}{miào}\pycell{奕}{yì}\pycell{奕}{yì}}}
+\stanza{\hengline{\pycell{奚}{xī}\pycell{斯}{sī}\pycell{所}{suǒ}\pycell{作}{zuò}\hspace{2em}\pycell{孔}{kǒng}\pycell{曼}{màn}\pycell{且}{qiě}\pycell{硕}{shuò}\hspace{2em}\pycell{万}{wàn}\pycell{民}{mín}\pycell{是}{shì}\pycell{若}{ruò}}}
+
+\vfill
+\begin{center}
+  {\color{vjp}\fontsize{20pt}{15pt}\selectfont 闲叟漫记·重制}
+\end{center}
+
+\end{document}

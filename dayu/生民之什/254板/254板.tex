@@ -1,0 +1,108 @@
+\documentclass[oneside]{article}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{geometry}
+\definecolor{vjp}{HTML}{B03A2E}
+\geometry{paperwidth=210mm, paperheight=295mm, margin=15mm,
+          top=20mm, bottom=14mm, left=16mm, right=16mm}
+\setCJKmainfont[Path=C:/Users/Administrator/texmf/fonts/opentype/public/GenRyuMin2TW/]{GenRyuMin2TW-SB}
+
+%% 朱红拼音在上、墨黑正文在下，固定字格
+%% ============================================================================
+%% ★ 2026-10-04 修复「拼音高低参差不齐」
+%% 病根：\vbox 叠盒时，拼音盒的「底」压在汉字盒的「顶」上；而 TeX 的盒顶/盒底
+%%       = 字形【墨迹】的上/下沿，逐字不同 → 拼音随字走。
+%% 实测（GenRyuMin2TW-SB @34pt/14pt，扫全书 2768 汉字 + 844 拼音串）：
+%%       汉字盒高 17.952(一) ~ 29.546(潝)   → 跨度 11.6pt（「一」的拼音被压低最大）
+%%       拼音盒深  0.140(cháo) ~ 2.870(zhōng) → 跨度 2.7pt（带 g/j/y 下伸者被抬高）
+%% 修法：用零宽 \vrule 把两盒的「高度/深度」钉成常数 ⇒
+%%       拼音基线 = 汉字基线 + \zhht + \pydp  （与字形无任何关系，恒定）
+%%       顺带把每行的盒高也统一，行距随之均匀。
+%% 复算/换字体时：跑 _probe_all.tex 量出最大值，三个长度取「最大值 + 少许余量」即可。
+%% ============================================================================
+\newlength{\cw}\setlength{\cw}{13.5mm}
+\newcommand{\pinyinfont}{\fontsize{14pt}{14pt}\selectfont}
+\newcommand{\charfont}{\fontsize{34pt}{34pt}\selectfont}
+\newlength{\zhht}\setlength{\zhht}{29.6pt}   % 汉字盒统一高度（实测最大 29.546）
+\newlength{\pyht}\setlength{\pyht}{12.15pt}   % 拼音盒统一高度（实测最大 12.124）
+\newlength{\pydp}\setlength{\pydp}{2.88pt}   % 拼音盒统一深度（实测最大 2.870）
+\newcommand{\pycell}[2]{%
+  \makebox[\cw][c]{%
+    \vbox{\offinterlineskip
+      \hbox to \cw{\hss\color{vjp}\pinyinfont #2%
+        \vrule width0pt height\pyht depth\pydp\relax\hss}%
+      \hbox to \cw{\hss\charfont #1%
+        \vrule width0pt height\zhht depth0pt\relax\hss}%
+    }%
+  }%
+}
+%% 一句一行，居中
+\newcommand{\hengline}[1]{\par\noindent\centering #1\par\vspace{1.0mm}}
+%% 一章：两句一组（无章序号），组间留白
+\newcommand{\stanza}[1]{%
+  \par\vspace{3mm}%
+  #1%
+  \par\vspace{3mm}%
+}
+%% 红双线版框（逐页）
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[color=vjp,line width=1.4pt]
+      ([xshift=7mm,yshift=-7mm]current page.north west)
+      rectangle ([xshift=-7mm,yshift=7mm]current page.south east);
+    \draw[color=vjp,line width=0.5pt]
+      ([xshift=10mm,yshift=-10mm]current page.north west)
+      rectangle ([xshift=-10mm,yshift=10mm]current page.south east);
+  \end{tikzpicture}%
+}
+
+\begin{document}
+\pagestyle{empty}
+
+\begin{center}
+  {\fontsize{46pt}{50pt}\selectfont 板}\\[5mm]
+  {\color{vjp}\fontsize{16pt}{18pt}\selectfont 诗经 · 大雅 · 生民之什}
+\end{center}
+\vspace{8mm}
+
+\stanza{\hengline{\pycell{上}{shàng}\pycell{帝}{dì}\pycell{板}{bǎn}\pycell{板}{bǎn}\hspace{2em}\pycell{下}{xià}\pycell{民}{mín}\pycell{卒}{zú}\pycell{瘅}{dān}}
+\hengline{\pycell{出}{chū}\pycell{话}{huà}\pycell{不}{bù}\pycell{然}{rán}\hspace{2em}\pycell{为}{wèi}\pycell{犹}{yóu}\pycell{不}{bù}\pycell{远}{yuǎn}}}
+\stanza{\hengline{\pycell{靡}{mí}\pycell{圣}{shèng}\pycell{管}{guǎn}\pycell{管}{guǎn}}
+\hengline{\pycell{不}{bù}\pycell{实}{shí}\pycell{于}{yú}\pycell{亶}{dǎn}}}
+\stanza{\hengline{\pycell{犹}{yóu}\pycell{之}{zhī}\pycell{未}{wèi}\pycell{远}{yuǎn}\hspace{2em}\pycell{是}{shì}\pycell{用}{yòng}\pycell{大}{dà}\pycell{谏}{jiàn}}
+\hengline{\pycell{天}{tiān}\pycell{之}{zhī}\pycell{方}{fāng}\pycell{难}{nán}\hspace{2em}\pycell{无}{wú}\pycell{然}{rán}\pycell{宪}{xiàn}\pycell{宪}{xiàn}}}
+\stanza{\hengline{\pycell{天}{tiān}\pycell{之}{zhī}\pycell{方}{fāng}\pycell{蹶}{jué}\hspace{2em}\pycell{无}{wú}\pycell{然}{rán}\pycell{泄}{xiè}\pycell{泄}{xiè}}
+\hengline{\pycell{辞}{cí}\pycell{之}{zhī}\pycell{辑}{jí}\pycell{矣}{yǐ}\hspace{2em}\pycell{民}{mín}\pycell{之}{zhī}\pycell{洽}{qià}\pycell{矣}{yǐ}}}
+\stanza{\hengline{\pycell{辞}{cí}\pycell{之}{zhī}\pycell{怿}{yì}\pycell{矣}{yǐ}\hspace{2em}\pycell{民}{mín}\pycell{之}{zhī}\pycell{莫}{mò}\pycell{矣}{yǐ}}
+\hengline{\pycell{我}{wǒ}\pycell{虽}{suī}\pycell{异}{yì}\pycell{事}{shì}\hspace{2em}\pycell{及}{jí}\pycell{尔}{ěr}\pycell{同}{tóng}\pycell{僚}{liáo}}}
+\stanza{\hengline{\pycell{我}{wǒ}\pycell{即}{jí}\pycell{尔}{ěr}\pycell{谋}{móu}\hspace{2em}\pycell{听}{tīng}\pycell{我}{wǒ}\pycell{嚣}{xiāo}\pycell{嚣}{xiāo}}
+\hengline{\pycell{我}{wǒ}\pycell{言}{yán}\pycell{维}{wéi}\pycell{服}{fú}\hspace{2em}\pycell{勿}{wù}\pycell{以}{yǐ}\pycell{为}{wéi}\pycell{笑}{xiào}}}
+\stanza{\hengline{\pycell{先}{xiān}\pycell{民}{mín}\pycell{有}{yǒu}\pycell{言}{yán}\hspace{2em}\pycell{询}{xún}\pycell{于}{yú}\pycell{刍}{chú}\pycell{荛}{ráo}}
+\hengline{\pycell{天}{tiān}\pycell{之}{zhī}\pycell{方}{fāng}\pycell{虐}{nüè}\hspace{2em}\pycell{无}{wú}\pycell{然}{rán}\pycell{谑}{xuè}\pycell{谑}{xuè}}}
+\stanza{\hengline{\pycell{老}{lǎo}\pycell{夫}{fū}\pycell{灌}{guàn}\pycell{灌}{guàn}\hspace{2em}\pycell{小}{xiǎo}\pycell{子}{zi}\pycell{蹻}{juē}\pycell{蹻}{juē}}
+\hengline{\pycell{匪}{fěi}\pycell{我}{wǒ}\pycell{言}{yán}\pycell{耄}{mào}\hspace{2em}\pycell{尔}{ěr}\pycell{用}{yòng}\pycell{忧}{yōu}\pycell{谑}{xuè}}}
+\stanza{\hengline{\pycell{多}{duō}\pycell{将}{jiāng}\pycell{熇}{hè}\pycell{熇}{hè}\hspace{2em}\pycell{不}{bù}\pycell{可}{kě}\pycell{救}{jiù}\pycell{药}{yào}}
+\hengline{\pycell{天}{tiān}\pycell{之}{zhī}\pycell{方}{fāng}\pycell{懠}{qí}}}
+\stanza{\hengline{\pycell{无}{wú}\pycell{为}{wéi}\pycell{夸}{kuā}\pycell{毗}{pí}}
+\hengline{\pycell{威}{wēi}\pycell{仪}{yí}\pycell{卒}{zú}\pycell{迷}{mí}\hspace{2em}\pycell{善}{shàn}\pycell{人}{rén}\pycell{载}{zài}\pycell{尸}{shī}}}
+\stanza{\hengline{\pycell{民}{mín}\pycell{之}{zhī}\pycell{方}{fāng}\pycell{殿}{diàn}\pycell{屎}{shǐ}\hspace{2em}\pycell{则}{zé}\pycell{莫}{mò}\pycell{我}{wǒ}\pycell{敢}{gǎn}\pycell{葵}{kuí}}
+\hengline{\pycell{丧}{sāng}\pycell{乱}{luàn}\pycell{蔑}{miè}\pycell{资}{zī}\hspace{2em}\pycell{曾}{céng}\pycell{莫}{mò}\pycell{惠}{huì}\pycell{我}{wǒ}\pycell{师}{shī}}}
+\stanza{\hengline{\pycell{天}{tiān}\pycell{之}{zhī}\pycell{牖}{yǒu}\pycell{民}{mín}\hspace{2em}\pycell{如}{rú}\pycell{埙}{xūn}\pycell{如}{rú}\pycell{篪}{chí}\hspace{2em}\pycell{如}{rú}\pycell{璋}{zhāng}\pycell{如}{rú}\pycell{圭}{guī}\hspace{2em}\pycell{如}{rú}\pycell{取}{qǔ}\pycell{如}{rú}\pycell{携}{xié}}
+\hengline{\pycell{携}{xié}\pycell{无}{wú}\pycell{曰}{yuē}\pycell{益}{yì}\hspace{2em}\pycell{牖}{yǒu}\pycell{民}{mín}\pycell{孔}{kǒng}\pycell{易}{yì}}}
+\stanza{\hengline{\pycell{民}{mín}\pycell{之}{zhī}\pycell{多}{duō}\pycell{辟}{pì}\hspace{2em}\pycell{无}{wú}\pycell{自}{zì}\pycell{立}{lì}\pycell{辟}{pì}}
+\hengline{\pycell{价}{jià}\pycell{人}{rén}\pycell{维}{wéi}\pycell{藩}{fān}\hspace{2em}\pycell{大}{dà}\pycell{师}{shī}\pycell{维}{wéi}\pycell{垣}{yuán}\hspace{2em}\pycell{大}{dà}\pycell{邦}{bāng}\pycell{维}{wéi}\pycell{屏}{píng}\hspace{2em}\pycell{大}{dà}\pycell{宗}{zōng}\pycell{维}{wéi}\pycell{翰}{hàn}\hspace{2em}}}
+\stanza{\hengline{\pycell{怀}{huái}\pycell{德}{dé}\pycell{维}{wéi}\pycell{宁}{níng}\hspace{2em}\pycell{宗}{zōng}\pycell{子}{zi}\pycell{维}{wéi}\pycell{城}{chéng}}
+\hengline{\pycell{无}{wú}\pycell{俾}{bǐ}\pycell{城}{chéng}\pycell{坏}{huài}\hspace{2em}\pycell{无}{wú}\pycell{独}{dú}\pycell{斯}{sī}\pycell{畏}{wèi}}}
+\stanza{\hengline{\pycell{敬}{jìng}\pycell{天}{tiān}\pycell{之}{zhī}\pycell{怒}{nù}\hspace{2em}\pycell{无}{wú}\pycell{敢}{gǎn}\pycell{戏}{xì}\pycell{豫}{yù}}
+\hengline{\pycell{敬}{jìng}\pycell{天}{tiān}\pycell{之}{zhī}\pycell{渝}{yú}\hspace{2em}\pycell{无}{wú}\pycell{敢}{gǎn}\pycell{驰}{chí}\pycell{驱}{qū}}}
+\stanza{\hengline{\pycell{昊}{hào}\pycell{天}{tiān}\pycell{曰}{yuē}\pycell{明}{míng}\hspace{2em}\pycell{及}{jí}\pycell{尔}{ěr}\pycell{出}{chū}\pycell{王}{wáng}}
+\hengline{\pycell{昊}{hào}\pycell{天}{tiān}\pycell{曰}{yuē}\pycell{旦}{dàn}\hspace{2em}\pycell{及}{jí}\pycell{尔}{ěr}\pycell{游}{yóu}\pycell{衍}{yǎn}}}
+
+\vfill
+\begin{center}
+  {\color{vjp}\fontsize{20pt}{15pt}\selectfont 闲叟漫记·重制}
+\end{center}
+
+\end{document}

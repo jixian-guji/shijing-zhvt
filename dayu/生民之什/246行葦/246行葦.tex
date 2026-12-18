@@ -1,0 +1,90 @@
+\documentclass[oneside]{article}
+\usepackage{xeCJK}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{eso-pic}
+\usepackage{geometry}
+\definecolor{vjp}{HTML}{B03A2E}
+\geometry{paperwidth=210mm, paperheight=295mm, margin=15mm,
+          top=20mm, bottom=14mm, left=16mm, right=16mm}
+\setCJKmainfont[Path=C:/Users/Administrator/texmf/fonts/opentype/public/GenRyuMin2TW/]{GenRyuMin2TW-SB}
+
+%% 朱红拼音在上、墨黑正文在下，固定字格
+%% ============================================================================
+%% ★ 2026-10-04 修复「拼音高低参差不齐」
+%% 病根：\vbox 叠盒时，拼音盒的「底」压在汉字盒的「顶」上；而 TeX 的盒顶/盒底
+%%       = 字形【墨迹】的上/下沿，逐字不同 → 拼音随字走。
+%% 实测（GenRyuMin2TW-SB @34pt/14pt，扫全书 2768 汉字 + 844 拼音串）：
+%%       汉字盒高 17.952(一) ~ 29.546(潝)   → 跨度 11.6pt（「一」的拼音被压低最大）
+%%       拼音盒深  0.140(cháo) ~ 2.870(zhōng) → 跨度 2.7pt（带 g/j/y 下伸者被抬高）
+%% 修法：用零宽 \vrule 把两盒的「高度/深度」钉成常数 ⇒
+%%       拼音基线 = 汉字基线 + \zhht + \pydp  （与字形无任何关系，恒定）
+%%       顺带把每行的盒高也统一，行距随之均匀。
+%% 复算/换字体时：跑 _probe_all.tex 量出最大值，三个长度取「最大值 + 少许余量」即可。
+%% ============================================================================
+\newlength{\cw}\setlength{\cw}{13.5mm}
+\newcommand{\pinyinfont}{\fontsize{14pt}{14pt}\selectfont}
+\newcommand{\charfont}{\fontsize{34pt}{34pt}\selectfont}
+\newlength{\zhht}\setlength{\zhht}{29.6pt}   % 汉字盒统一高度（实测最大 29.546）
+\newlength{\pyht}\setlength{\pyht}{12.15pt}   % 拼音盒统一高度（实测最大 12.124）
+\newlength{\pydp}\setlength{\pydp}{2.88pt}   % 拼音盒统一深度（实测最大 2.870）
+\newcommand{\pycell}[2]{%
+  \makebox[\cw][c]{%
+    \vbox{\offinterlineskip
+      \hbox to \cw{\hss\color{vjp}\pinyinfont #2%
+        \vrule width0pt height\pyht depth\pydp\relax\hss}%
+      \hbox to \cw{\hss\charfont #1%
+        \vrule width0pt height\zhht depth0pt\relax\hss}%
+    }%
+  }%
+}
+%% 一句一行，居中
+\newcommand{\hengline}[1]{\par\noindent\centering #1\par\vspace{1.0mm}}
+%% 一章：两句一组（无章序号），组间留白
+\newcommand{\stanza}[1]{%
+  \par\vspace{3mm}%
+  #1%
+  \par\vspace{3mm}%
+}
+%% 红双线版框（逐页）
+\AddToShipoutPictureBG{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[color=vjp,line width=1.4pt]
+      ([xshift=7mm,yshift=-7mm]current page.north west)
+      rectangle ([xshift=-7mm,yshift=7mm]current page.south east);
+    \draw[color=vjp,line width=0.5pt]
+      ([xshift=10mm,yshift=-10mm]current page.north west)
+      rectangle ([xshift=-10mm,yshift=10mm]current page.south east);
+  \end{tikzpicture}%
+}
+
+\begin{document}
+\pagestyle{empty}
+
+\begin{center}
+  {\fontsize{46pt}{50pt}\selectfont 行~~葦}\\[5mm]
+  {\color{vjp}\fontsize{16pt}{18pt}\selectfont 诗经 · 大雅 · 生民之什}
+\end{center}
+\vspace{8mm}
+
+\stanza{\hengline{\pycell{敦}{dūn}\pycell{彼}{bǐ}\pycell{行}{xíng}\pycell{苇}{wěi}\hspace{2em}\pycell{牛}{niú}\pycell{羊}{yáng}\pycell{勿}{wù}\pycell{践}{jiàn}\pycell{履}{lǚ}}
+\hengline{\pycell{方}{fāng}\pycell{苞}{bāo}\pycell{方}{fāng}\pycell{体}{tǐ}\hspace{2em}\pycell{维}{wéi}\pycell{叶}{yè}\pycell{泥}{ní}\pycell{泥}{ní}}}
+\stanza{\hengline{\pycell{戚}{qī}\pycell{戚}{qī}\pycell{兄}{xiōng}\pycell{弟}{dì}\hspace{2em}\pycell{莫}{mò}\pycell{远}{yuǎn}\pycell{具}{jù}\pycell{尔}{ěr}}
+\hengline{\pycell{或}{huò}\pycell{四}{sì}\pycell{之}{zhī}\pycell{筵}{yán}\hspace{2em}\pycell{或}{huò}\pycell{授}{shòu}\pycell{之}{zhī}\pycell{几}{jǐ}}}
+\stanza{\hengline{\pycell{四}{sì}\pycell{筵}{yán}\pycell{设}{shè}\pycell{席}{xí}\hspace{2em}\pycell{授}{shòu}\pycell{几}{jǐ}\pycell{有}{yǒu}\pycell{缉}{jī}\pycell{御}{yù}}
+\hengline{\pycell{或}{huò}\pycell{献}{xiàn}\pycell{或}{huò}\pycell{酢}{cù}\hspace{2em}\pycell{洗}{xǐ}\pycell{爵}{jué}\pycell{奠}{diàn}\pycell{斝}{jiǎ}}}
+\stanza{\hengline{\pycell{醓}{tǎn}\pycell{醢}{hǎi}\pycell{以}{yǐ}\pycell{荐}{jiàn}\hspace{2em}\pycell{或}{huò}\pycell{燔}{fán}\pycell{或}{huò}\pycell{炙}{zhì}}
+\hengline{\pycell{嘉}{jiā}\pycell{肴}{yáo}\pycell{脾}{pí}\pycell{臄}{jué}\hspace{2em}\pycell{或}{huò}\pycell{歌}{gē}\pycell{或}{huò}\pycell{咢}{è}}}
+\stanza{\hengline{\pycell{敦}{dūn}\pycell{弓}{gōng}\pycell{既}{jì}\pycell{坚}{jiān}\hspace{2em}\pycell{四}{sì}\pycell{鍭}{hóu}\pycell{既}{jì}\pycell{均}{jūn}\hspace{2em}\pycell{舍}{shě}\pycell{矢}{shǐ}\pycell{既}{jì}\pycell{均}{jūn}\hspace{2em}\pycell{序}{xù}\pycell{宾}{bīn}\pycell{以}{yǐ}\pycell{贤}{xián}}
+\hengline{\pycell{敦}{dūn}\pycell{弓}{gōng}\pycell{既}{jì}\pycell{句}{jù}\hspace{2em}\pycell{既}{jì}\pycell{挟}{xié}\pycell{四}{sì}\pycell{鍭}{hóu}}}
+\stanza{\hengline{\pycell{四}{sì}\pycell{鍭}{hóu}\pycell{如}{rú}\pycell{树}{shù}\hspace{2em}\pycell{序}{xù}\pycell{宾}{bīn}\pycell{以}{yǐ}\pycell{不}{bù}\pycell{侮}{wǔ}}
+\hengline{\pycell{曾}{zēng}\pycell{孙}{sūn}\pycell{维}{wéi}\pycell{主}{zhǔ}\hspace{2em}\pycell{酒}{jiǔ}\pycell{醴}{lǐ}\pycell{维}{wéi}\pycell{醽}{líng}\hspace{2em}\pycell{酌}{zhuó}\pycell{以}{yǐ}\pycell{大}{dà}\pycell{斗}{dòu}\hspace{2em}\pycell{以}{yǐ}\pycell{祈}{qí}\pycell{黄}{huáng}\pycell{耇}{gǒu}}}
+\stanza{\hengline{\pycell{黄}{huáng}\pycell{耇}{gǒu}\pycell{台}{tái}\pycell{背}{bèi}\hspace{2em}\pycell{以}{yǐ}\pycell{引}{yǐn}\pycell{以}{yǐ}\pycell{翼}{yì}}
+\hengline{\pycell{寿}{shòu}\pycell{考}{kǎo}\pycell{维}{wéi}\pycell{祺}{qí}\hspace{2em}\pycell{以}{yǐ}\pycell{介}{jiè}\pycell{景}{jǐng}\pycell{福}{fú}}}
+
+\vfill
+\begin{center}
+  {\color{vjp}\fontsize{20pt}{15pt}\selectfont 闲叟漫记·重制}
+\end{center}
+
+\end{document}
